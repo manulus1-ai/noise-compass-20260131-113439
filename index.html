@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Noise Compass</title>
+  <meta name="description" content="A mic-powered relative noise meter with history and shareable sessions." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%8E%9B%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">NC</div>
+        <div>
+          <div class="title">Noise Compass</div>
+          <div class="subtitle">Find your “quiet direction” — track what your space feels like.</div>
+        </div>
+      </div>
+      <div class="topActions">
+        <button id="btnHelp" class="btn ghost" type="button">Help</button>
+        <button id="btnShare" class="btn" type="button">Share</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="panel live" aria-label="Live meter">
+        <div class="panelHeader">
+          <h2>Live</h2>
+          <div class="pill" id="statusPill">Idle</div>
+        </div>
+
+        <div class="meterWrap">
+          <canvas id="scope" width="900" height="220" aria-label="Waveform" role="img"></canvas>
+
+          <div class="dial" role="group" aria-label="Noise compass">
+            <div class="dialBg"></div>
+            <div class="dialNeedle" id="needle"></div>
+            <div class="dialCenter"></div>
+            <div class="dialLabels">
+              <div class="dl quiet">QUIET</div>
+              <div class="dl ok">OK</div>
+              <div class="dl loud">LOUD</div>
+            </div>
+          </div>
+
+          <div class="readouts">
+            <div class="readout">
+              <div class="k">Now</div>
+              <div class="v"><span id="nowDb">—</span> <span class="unit">rel</span></div>
+            </div>
+            <div class="readout">
+              <div class="k">Avg</div>
+              <div class="v"><span id="avgDb">—</span> <span class="unit">rel</span></div>
+            </div>
+            <div class="readout">
+              <div class="k">Peak</div>
+              <div class="v"><span id="peakDb">—</span> <span class="unit">rel</span></div>
+            </div>
+            <div class="readout">
+              <div class="k">Heading</div>
+              <div class="v" id="heading">—</div>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button id="btnStart" class="btn big" type="button">Start mic</button>
+            <button id="btnStop" class="btn big danger" type="button" disabled>Stop</button>
+            <button id="btnBookmark" class="btn big" type="button" disabled>Bookmark moment</button>
+          </div>
+
+          <details class="tune">
+            <summary>Thresholds & calibration</summary>
+            <div class="tuneGrid">
+              <label class="field">
+                <span>Quiet ≤</span>
+                <input id="quietTh" type="range" min="-80" max="-10" step="1" />
+                <span class="mono" id="quietThVal"></span>
+              </label>
+              <label class="field">
+                <span>Loud ≥</span>
+                <input id="loudTh" type="range" min="-80" max="-10" step="1" />
+                <span class="mono" id="loudThVal"></span>
+              </label>
+              <label class="field">
+                <span>Smoothing</span>
+                <input id="smooth" type="range" min="0" max="0.95" step="0.05" />
+                <span class="mono" id="smoothVal"></span>
+              </label>
+              <div class="cal">
+                <button id="btnCalm" class="btn" type="button">Calibrate “quiet room”</button>
+                <div class="hint">Sit in your typical quiet environment for ~3 seconds. We’ll nudge the compass to feel right (still relative).</div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="panel history" aria-label="Session history">
+        <div class="panelHeader">
+          <h2>History</h2>
+          <div class="historyActions">
+            <button id="btnExport" class="btn ghost" type="button">Export</button>
+            <label class="btn ghost" for="fileImport" role="button">Import</label>
+            <input id="fileImport" type="file" accept="application/json" hidden />
+            <button id="btnClear" class="btn ghost danger" type="button">Clear</button>
+          </div>
+        </div>
+
+        <div class="mini">
+          <div class="miniHeader">
+            <div class="miniTitle">Session timeline</div>
+            <div class="miniLegend">
+              <span class="tag quiet">quiet</span>
+              <span class="tag ok">ok</span>
+              <span class="tag loud">loud</span>
+            </div>
+          </div>
+          <canvas id="timeline" width="900" height="140" aria-label="Timeline" role="img"></canvas>
+        </div>
+
+        <ol id="events" class="events" aria-label="Saved events"></ol>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="footLeft">
+        <span class="chip">No generators</span>
+        <span class="chip">Local-first</span>
+        <span class="chip">Permalink + JSON</span>
+      </div>
+      <div class="footRight">
+        <a href="https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia" target="_blank" rel="noreferrer">MDN</a>
+        <span class="sep">•</span>
+        <span class="mono" id="buildInfo"></span>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="dlg">
+    <div class="dlgInner">
+      <div class="dlgHeader">
+        <div class="dlgTitle" id="dlgTitle">Dialog</div>
+        <button class="btn ghost" id="dlgClose" type="button">Close</button>
+      </div>
+      <div class="dlgBody" id="dlgBody"></div>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
